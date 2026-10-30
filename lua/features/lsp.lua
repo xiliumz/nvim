@@ -1,3 +1,19 @@
+-- Returns the project dir when its local TypeScript is 7+, whose tsc embeds the Go language server.
+local function ts7_root(bufnr)
+	local file = vim.api.nvim_buf_get_name(bufnr)
+	if file == "" then
+		return nil
+	end
+	for dir in vim.fs.parents(file) do
+		local pkg = dir .. "/node_modules/typescript/package.json"
+		if vim.uv.fs_stat(pkg) then
+			local ok, data = pcall(vim.json.decode, table.concat(vim.fn.readfile(pkg), "\n"))
+			local major = ok and type(data) == "table" and tonumber(tostring(data.version):match("^(%d+)%."))
+			return major and major >= 7 and dir or nil
+		end
+	end
+end
+
 return {
 	plugins = {
 		"nvim-lspconfig",
@@ -112,6 +128,30 @@ return {
 
 		local capabilities = require("blink.cmp").get_lsp_capabilities()
 		vim.lsp.config("*", { capabilities = capabilities })
+
+		-- TypeScript 7+ projects use their own Go language server; older projects keep ts_ls.
+		local ts_ls_root_dir = vim.lsp.config.ts_ls.root_dir
+		vim.lsp.config("ts_ls", {
+			root_dir = function(bufnr, on_dir)
+				if not ts7_root(bufnr) then
+					ts_ls_root_dir(bufnr, on_dir)
+				end
+			end,
+		})
+		vim.lsp.config("tsgo", {
+			cmd = function(dispatchers, config)
+				local tsc = config.root_dir .. "/node_modules/.bin/tsc"
+				return vim.lsp.rpc.start({ tsc, "--lsp", "--stdio" }, dispatchers)
+			end,
+			root_dir = function(bufnr, on_dir)
+				local root = ts7_root(bufnr)
+				if root then
+					on_dir(root)
+				end
+			end,
+		})
+		vim.lsp.enable("tsgo")
+
 		require("mason-lspconfig").setup({
 			automatic_enable = {
 				exclude = { "cssmodules_ls", "tailwindcss", "yamlls" },
