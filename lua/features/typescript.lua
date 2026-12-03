@@ -112,7 +112,7 @@ local function flatten(full)
 	end
 
 	local info = tsserver("quickinfo", { line = cursor[1], offset = cursor[2] + 1 })
-	local target, label, params
+	local target, label, params, comment
 	if info and VALUE_KINDS[info.kind] then
 		-- Variables need `typeof` to be turned into their type.
 		target, label = "typeof " .. word, word
@@ -121,7 +121,8 @@ local function flatten(full)
 		local args = not is_declaration and angle_group(line_text, word_end)
 		if args then
 			-- Cursor on `Box` in `Box<string>`: flatten `Box<string>`.
-			target, label = word .. args, word .. args
+			-- `type Box<string> = ...` isn't valid code, so the arguments go in a comment above it.
+			target, label, comment = word .. args, word, "// " .. word .. args .. "\n"
 		else
 			-- Generic declaration like `type Box<T>`: keep T, so `type __Flat<T> = ... Box<T> ...`.
 			local display = info and info.displayString or ""
@@ -173,7 +174,7 @@ local function flatten(full)
 		return
 	end
 
-	return (text:gsub("^type __Flat", "type " .. label:gsub("%%", "%%%%")))
+	return (comment or "") .. text:gsub("^type __Flat", "type " .. label:gsub("%%", "%%%%"))
 end
 
 local function show_float()
