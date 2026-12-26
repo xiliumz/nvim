@@ -17,7 +17,7 @@ table.sort(names, function(a, b)
 	return pa < pb or (pa == pb and a < b)
 end)
 
-local features, specs, tools, added = {}, {}, {}, {}
+local features, specs, added = {}, {}, {}
 for _, name in ipairs(names) do
 	local feature = require("features." .. name)
 	table.insert(features, feature)
@@ -27,7 +27,6 @@ for _, name in ipairs(names) do
 			added[plugin] = true
 		end
 	end
-	vim.list_extend(tools, feature.tools or {})
 end
 
 vim.api.nvim_create_autocmd("PackChanged", {
@@ -53,12 +52,6 @@ vim.api.nvim_create_autocmd("PackChanged", {
 if #specs > 0 then
 	vim.pack.add(specs, { confirm = false })
 end
-if added["mason.nvim"] then
-	require("mason").setup({})
-end
 for _, feature in ipairs(features) do
 	feature.setup()
-end
-if #tools > 0 then
-	require("mason-tool-installer").setup({ ensure_installed = tools })
 end

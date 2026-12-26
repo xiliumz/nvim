@@ -49,18 +49,6 @@ return {
 		src = "https://github.com/kdheepak/lazygit.nvim",
 		version = "a04ad0dbc725134edbee3a5eea29290976695357",
 	},
-	["mason-lspconfig.nvim"] = {
-		src = "https://github.com/mason-org/mason-lspconfig.nvim",
-		version = "ae609525ddf01c153c39305730b1791800ffe4fe",
-	},
-	["mason-tool-installer.nvim"] = {
-		src = "https://github.com/WhoIsSethDaniel/mason-tool-installer.nvim",
-		version = "443f1ef8b5e6bf47045cb2217b6f748a223cf7dc",
-	},
-	["mason.nvim"] = {
-		src = "https://github.com/mason-org/mason.nvim",
-		version = "44d1e90e1f66e077268191e3ee9d2ac97cc18e65",
-	},
 	["mini.nvim"] = {
 		src = "https://github.com/nvim-mini/mini.nvim",
 		version = "a995fe9cd4193fb492b5df69175a351a74b3d36b",

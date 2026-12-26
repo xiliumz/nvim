@@ -14,16 +14,17 @@ local function ts7_root(bufnr)
 	end
 end
 
+local servers = { "astro", "lua_ls", "ts_ls", "pyright", "rust_analyzer" }
+local optional_servers = { "cssmodules_ls", "tailwindcss", "yamlls" }
+
 return {
 	plugins = {
 		"nvim-lspconfig",
-		"mason.nvim",
-		"mason-lspconfig.nvim",
-		"mason-tool-installer.nvim",
 		"fidget.nvim",
 		"lazydev.nvim",
 	},
-	tools = { "astro", "yamlls", "lua_ls", "ts_ls", "cssmodules_ls", "tailwindcss", "pyright", "rust_analyzer" },
+	servers = servers,
+	optional_servers = optional_servers,
 	setup = function()
 		require("lazydev").setup({
 			library = {
@@ -151,11 +152,6 @@ return {
 			end,
 		})
 		vim.lsp.enable("tsgo")
-
-		require("mason-lspconfig").setup({
-			automatic_enable = {
-				exclude = { "cssmodules_ls", "tailwindcss", "yamlls" },
-			},
-		})
+		vim.lsp.enable(servers)
 	end,
 }

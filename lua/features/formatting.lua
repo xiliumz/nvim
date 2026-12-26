@@ -1,6 +1,5 @@
 return {
-	plugins = { "conform.nvim", "mason.nvim", "mason-tool-installer.nvim" },
-	tools = { "stylua", "eslint_d", "prettierd", "sleek" },
+	plugins = { "conform.nvim" },
 	setup = function()
 		require("conform").setup({
 			format_on_save = {
