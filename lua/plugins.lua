@@ -89,10 +89,6 @@ return {
 		src = "https://github.com/nvim-lua/plenary.nvim",
 		version = "b9fd5226c2f76c951fc8ed5923d85e4de065e509",
 	},
-	["supermaven-nvim"] = {
-		src = "https://github.com/supermaven-inc/supermaven-nvim",
-		version = "07d20fce48a5629686aefb0a7cd4b25e33947d50",
-	},
 	["telescope-frecency.nvim"] = {
 		src = "https://github.com/nvim-telescope/telescope-frecency.nvim",
 		version = "d4f1bb2a939cc02720bceb635095246751db144f",

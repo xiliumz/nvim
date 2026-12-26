@@ -1,5 +1,7 @@
 # Neovim configuration
 
+> **Branch:** `nixos` (Mason and Supermaven removed; LSPs and formatters are provided via `PATH`).
+
 Requires **Neovim 0.12+** and Git. Plugins are managed by the built-in `vim.pack`.
 
 ## Feature modules
@@ -11,7 +13,6 @@ Add a module file and restart Neovim to load it:
 ```lua
 return {
   plugins = {}, -- Plugin names from lua/plugins.lua.
-  -- tools = {}, -- Optional Mason tools.
   setup = function()
     -- Configure the feature here.
   end,
@@ -19,9 +20,9 @@ return {
 ```
 
 `init.lua` collects and deduplicates plugin dependencies before loading them with
-`vim.pack.add`. Mason is initialized before module setup. Theme, search, and
-completion are configured first so their integrations are ready; remaining
-modules run alphabetically. New plugins need a pinned entry in `lua/plugins.lua`.
+`vim.pack.add`. Theme, search, and completion are configured first so their
+integrations are ready; remaining modules run alphabetically. New plugins need a
+pinned entry in `lua/plugins.lua`.
 
 | Module | Feature |
 | --- | --- |
@@ -37,9 +38,8 @@ modules run alphabetically. New plugins need a pinned entry in `lua/plugins.lua`
 | `git` | Gitsigns, CodeDiff (`<leader>gd`), LazyGit (`<leader>lg`) |
 | `lsp` | Language servers, diagnostics, Lua development support, progress |
 | `completion` | Blink completion and signature help |
-| `formatting` | Conform, formatter installation, format-on-save, `<leader>f` |
+| `formatting` | Conform, format-on-save, `<leader>f` |
 | `eslint` | Project ESLint integration through nvim-eslint |
-| `supermaven` | AI inline completion |
 | `ai_context` | Context picker (`<leader>a`) |
 | `images` | Image rendering with the ImageMagick CLI processor |
 
@@ -47,7 +47,7 @@ Core options, clipboard handling, general keybindings, and yank highlighting in
 `lua/core.lua` are always enabled. The leader remains Neovim's default (`\`).
 
 LSP navigation and the AI context picker use Telescope; LSP capabilities use
-Blink. LSP and formatting share Mason. Editing and statusline share mini.nvim.
+Blink. Editing and statusline share mini.nvim.
 Modules organize the configuration; they are not independently switchable.
 
 The `eslint` module configures nvim-eslint, separate from Conform's `eslint_d`
@@ -62,10 +62,11 @@ framework. **Format-on-save is active immediately**, without first pressing
 from the previous configuration. Formatting still uses a 500 ms timeout with
 LSP fallback and the existing per-filetype formatter choices.
 
-LSP uses `vim.lsp.config` and Mason's native enable integration. The existing
-servers and automatic-enable exclusions (`cssmodules_ls`, `tailwindcss`,
-`yamlls`) are preserved. Mason installs missing language tools as before;
-the plugin revision pins do not pin those external tools.
+LSP uses native `vim.lsp.config` and `vim.lsp.enable` for `astro`, `lua_ls`,
+`ts_ls`, `pyright`, and `rust_analyzer` (plus `tsgo` in TypeScript 7+ projects),
+while `cssmodules_ls`, `tailwindcss`, and `yamlls` remain optional. External LSP
+and formatter binaries are expected on `PATH` (for example via NixOS
+`environment.systemPackages`) instead of being installed by Mason.
 
 ## Installation and dependencies
 
@@ -81,17 +82,18 @@ External tools remain the same as before:
   a C compiler, `tar`, and `curl`.
 - LazyGit needs the `lazygit` executable. Image rendering needs ImageMagick
   (`magick`, or `convert` and `identify`) and a compatible terminal.
-- The existing clipboard fallback uses `xclip`; Supermaven manages its own
-  agent download and authentication.
+- LSPs (`astro-ls`, `lua-language-server`, `typescript-language-server`,
+  `pyright-langserver`, `rust-analyzer`) and Conform formatters (`eslint_d`,
+  `nixfmt`, `prettierd`, `sleek`, `stylua`) must be available on `PATH`.
+- The existing clipboard fallback uses `xclip`.
 
 Plugin install/update hooks rebuild native fzf. Updating Treesitter updates its
 installed parsers. CodeDiff manages its native library download on first use.
 
 ## Plugin versions and future updates
 
-`lua/plugins.lua` pins all 33 retained plugins to the former `lazy-lock.json`
-commit hashes. Only lazy.nvim itself was removed. `nvim-pack-lock.json` is
-managed by Neovim; do not edit it manually.
+`lua/plugins.lua` pins all 29 retained plugins to commit hashes.
+`nvim-pack-lock.json` is managed by Neovim; do not edit it manually.
 
 `:lua vim.pack.update()` will not upgrade plugins while these commit pins remain.
 To deliberately update a plugin later:
@@ -107,21 +109,13 @@ lockfile, run `:lua vim.pack.update(nil, { target = 'lockfile' })` and review.
 
 ## Validation
 
-```sh
-bash tests/run.sh
+Run inside Neovim to check that configured LSP servers and Conform formatters
+are available on `PATH`:
+
+```vim
+:checkhealth config
 ```
 
-Checks startup and automatic discovery of a newly added test module without
-editing `init.lua`. Verifies each module runs once, shared plugins are deduplicated,
-pinned checkouts, keybindings, Telescope integrations, native fzf, and formatting
-on the first save.
-
-The runner creates an isolated temporary HOME and XDG directories, downloads
-plugins, and builds native fzf. It does not modify normal Neovim data or sessions.
-Logs and test downloads are retained at the printed temporary path. External
-Mason tool installation and Supermaven's network client are suppressed in tests;
-interactive rendering, real language servers, and AI responses are not tested.
-
 `clean_nvim.sh` is unchanged: it deletes **all** normal Neovim data, state, and
-cache, including sessions and installed tools. It is not required for migration
-and does not remove the native lockfile from the configuration directory.
+cache, including sessions and installed plugins. It does not remove the native
+lockfile from the configuration directory.
